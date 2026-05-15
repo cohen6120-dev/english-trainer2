@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="he" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex — English Coach</title>
+  <meta name="description" content="Generate a personalized English tutor prompt for Hebrew-speaking kids and teens" />
+  <meta name="theme-color" content="#7C3AED" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Alex Coach" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Fredoka+One&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #7C3AED;
+      --purple-light: #EDE9FE;
+      --blue: #3B82F6;
+      --blue-light: #DBEAFE;
+      --green: #10B981;
+      --green-light: #D1FAE5;
+      --yellow: #F59E0B;
+      --yellow-light: #FEF3C7;
+      --pink: #EC4899;
+      --pink-light: #FCE7F3;
+      --bg: #F8F7FF;
+      --card: #FFFFFF;
+      --text: #1E1B4B;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0F0D1A;
+        --card: #1A1730;
+        --text: #F0EEFF;
+        --text-muted: #9CA3AF;
+        --border: #2D2B45;
+        --purple-light: #2D1F5E;
+        --blue-light: #1E3A5F;
+        --green-light: #064E3B;
+        --yellow-light: #451A03;
+        --pink-light: #500724;
+      }
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 5rem;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 1.5rem 0 1rem;
+    }
+    .avatar {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7C3AED, #EC4899);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 0.75rem;
+      box-shadow: 0 8px 24px rgba(124,58,237,0.35);
+    }
+    .title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 24px;
+      color: var(--text);
+    }
+    .title span { color: var(--purple); }
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1rem;
+      margin-bottom: 0.875rem;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    /* Input */
+    .field input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      background: var(--bg);
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    .field input:focus {
+      outline: none;
+      border-color: var(--purple);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+    }
+    .field input::placeholder { color: var(--text-muted); }
+
+    /* Pills */
+    .pill-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pill:active { transform: scale(0.95); }
+
+    .pill-age { background: var(--purple-light); color: var(--purple); }
+    .pill-age.active { background: var(--purple); color: #fff; }
+
+    .pill-level { background: var(--blue-light); color: var(--blue); }
+    .pill-level.active { background: var(--blue); color: #fff; }
+
+    .pill-topic { background: var(--green-light); color: #065F46; }
+    .pill-topic.active { background: var(--green); color: #fff; }
+
+    @media (prefers-color-scheme: dark) {
+      .pill-topic { color: #6EE7B7; }
+    }
+
+    .pill-personality { background: var(--yellow-light); color: #92400E; }
+    .pill-personality.active { background: var(--yellow); color: #fff; }
+
+    @media (prefers-color-scheme: dark) {
+      .pill-personality { color: #FCD34D; }
+    }
+
+    /* Generate Button */
+    .gen-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'Fredoka One', cursive;
+      font-size: 19px;
+      cursor: pointer;
+      letter-spacing: 0.03em;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 20px rgba(124,58,237,0.4);
+      margin-bottom: 0.875rem;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .gen-btn:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(124,58,237,0.3); }
+
+    /* Output */
+    .output-card {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1rem;
+      margin-bottom: 0.875rem;
+    }
+    .output-card.visible { display: block; }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+    }
+    .output-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--purple);
+    }
+    .copy-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .copy-btn.copied {
+      background: var(--green-light);
+      color: var(--green);
+      border-color: var(--green);
+    }
+    .prompt-text {
+      font-size: 12px;
+      line-height: 1.75;
+      color: var(--text);
+      font-family: 'Courier New', monospace;
+      white-space: pre-wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.875rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    /* Steps */
+    .steps { display: flex; flex-direction: column; gap: 8px; margin-top: 1rem; }
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .step-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .n1 { background: var(--purple-light); color: var(--purple); }
+    .n2 { background: var(--blue-light); color: var(--blue); }
+    .n3 { background: var(--green-light); color: var(--green); }
+    .n4 { background: var(--yellow-light); color: var(--yellow); }
+
+    .step-text { font-size: 13px; line-height: 1.5; }
+    .step-text strong { color: var(--purple); }
+
+    .open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 14px;
+      background: var(--blue);
+      color: white;
+      border-radius: var(--radius-sm);
+      font-family: 'Nunito', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      margin-top: 6px;
+    }
+
+    /* Bottom safe area for iOS */
+    .bottom-spacer { height: env(safe-area-inset-bottom, 16px); }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="avatar">🤖</div>
+    <div class="title">Meet <span>Alex</span> — Your English Coach!</div>
+    <div class="subtitle">Generate a personalized AI tutor prompt for your child or teen</div>
+  </div>
+
+  <!-- Name -->
+  <div class="card">
+    <div class="section-label">👋 Child's name</div>
+    <div class="field">
+      <input type="text" id="childName" placeholder="e.g. יהונתן" autocomplete="off" />
+    </div>
+  </div>
+
+  <!-- Age -->
+  <div class="card">
+    <div class="section-label">🎂 Age</div>
+    <div class="pill-grid" id="ageGroup">
+      <div class="pill pill-age" data-val="6">6</div>
+      <div class="pill pill-age" data-val="7">7</div>
+      <div class="pill pill-age" data-val="8">8</div>
+      <div class="pill pill-age" data-val="9">9</div>
+      <div class="pill pill-age active" data-val="10">10</div>
+      <div class="pill pill-age" data-val="11">11</div>
+      <div class="pill pill-age" data-val="12">12</div>
+      <div class="pill pill-age" data-val="13">13</div>
+      <div class="pill pill-age" data-val="14">14</div>
+      <div class="pill pill-age" data-val="15">15</div>
+      <div class="pill pill-age" data-val="16">16</div>
+      <div class="pill pill-age" data-val="17">17</div>
+      <div class="pill pill-age" data-val="18">18</div>
+    </div>
+  </div>
+
+  <!-- Level -->
+  <div class="card">
+    <div class="section-label">⭐ English level</div>
+    <div class="pill-grid" id="levelGroup">
+      <div class="pill pill-level active" data-val="beginner" data-desc="A1-A2 — simple words, very basic sentences">Beginner ⭐</div>
+      <div class="pill pill-level" data-val="elementary" data-desc="A2-B1 — short paragraphs, familiar topics">Elementary ⭐⭐</div>
+      <div class="pill pill-level" data-val="intermediate" data-desc="B1-B2 — varied topics, longer conversations">Intermediate ⭐⭐⭐</div>
+      <div class="pill pill-level" data-val="upper-intermediate" data-desc="B2-C1 — complex topics, nuanced expression">Upper-Intermediate ⭐⭐⭐⭐</div>
+    </div>
+  </div>
+
+  <!-- Topics -->
+  <div class="card">
+    <div class="section-label">💬 Favorite topics (pick any!)</div>
+    <div class="pill-grid" id="topicGroup">
+      <div class="pill pill-topic" data-val="animals">🐶 Animals</div>
+      <div class="pill pill-topic" data-val="sports">⚽ Sports</div>
+      <div class="pill pill-topic" data-val="games & minecraft">🎮 Games</div>
+      <div class="pill pill-topic" data-val="food & cooking">🍕 Food</div>
+      <div class="pill pill-topic" data-val="space & planets">🚀 Space</div>
+      <div class="pill pill-topic" data-val="superheroes">🦸 Superheroes</div>
+      <div class="pill pill-topic" data-val="music">🎵 Music</div>
+      <div class="pill pill-topic" data-val="dinosaurs">🦕 Dinosaurs</div>
+      <div class="pill pill-topic" data-val="science experiments">🔬 Science</div>
+      <div class="pill pill-topic" data-val="art & drawing">🎨 Art</div>
+      <div class="pill pill-topic" data-val="movies & TV shows">🎬 Movies & TV</div>
+      <div class="pill pill-topic" data-val="social media & tech">📱 Social Media</div>
+      <div class="pill pill-topic" data-val="travel & cultures">✈️ Travel</div>
+      <div class="pill pill-topic" data-val="career & future plans">💼 Career & Future</div>
+    </div>
+  </div>
+
+  <!-- Personality -->
+  <div class="card">
+    <div class="section-label">🎭 Alex's personality</div>
+    <div class="pill-grid" id="personalityGroup">
+      <div class="pill pill-personality active" data-val="SUPER playful and silly">😜 Silly & Fun</div>
+      <div class="pill pill-personality" data-val="warm and encouraging, like a big brother or sister">🤗 Warm & Encouraging</div>
+      <div class="pill pill-personality" data-val="enthusiastic and high-energy like a sports coach">💪 High Energy</div>
+      <div class="pill pill-personality" data-val="calm and patient, never rushing">😊 Calm & Patient</div>
+      <div class="pill pill-personality" data-val="cool and relaxed, like a friend who speaks English perfectly">😎 Cool & Relaxed</div>
+    </div>
+  </div>
+
+  <button class="gen-btn" onclick="generatePrompt()">✨ Generate My Prompt!</button>
+
+  <div class="output-card" id="outputCard">
+    <div class="output-header">
+      <div class="output-label">✦ Your personal prompt</div>
+      <button class="copy-btn" id="copyBtn" onclick="copyPrompt()">📋 Copy</button>
+    </div>
+    <div class="prompt-text" id="promptText"></div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num n1">1</div>
+        <div class="step-text">Click <strong>Copy</strong> above to copy the prompt</div>
+      </div>
+      <div class="step">
+        <div class="step-num n2">2</div>
+        <div class="step-text">
+          <strong>Open Claude</strong> in a new tab<br>
+          <a href="https://claude.ai" target="_blank" class="open-btn">🔗 Open Claude.ai</a>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num n3">3</div>
+        <div class="step-text"><strong>Paste</strong> the prompt and press Enter</div>
+      </div>
+      <div class="step">
+        <div class="step-num n4">4</div>
+        <div class="step-text">🎉 <strong>Start talking</strong> with Alex in English!</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-spacer"></div>
+</div>
+
+<script>
+  // Register Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  function setupPills(groupId, multi) {
+    document.getElementById(groupId).querySelectorAll('.pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (multi) {
+          pill.classList.toggle('active');
+        } else {
+          document.getElementById(groupId).querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+        }
+      });
+    });
+  }
+  setupPills('ageGroup', false);
+  setupPills('levelGroup', false);
+  setupPills('topicGroup', true);
+  setupPills('personalityGroup', false);
+
+  function getActive(groupId) {
+    return [...document.getElementById(groupId).querySelectorAll('.pill.active')].map(p => p.dataset.val);
+  }
+  function getLevelDesc() {
+    const pill = document.querySelector('#levelGroup .pill.active');
+    return pill ? pill.dataset.desc : 'A1-A2 level';
+  }
+
+  function generatePrompt() {
+    const name = document.getElementById('childName').value.trim() || 'the student';
+    const age = parseInt(getActive('ageGroup')[0] || '10');
+    const level = getActive('levelGroup')[0] || 'beginner';
+    const levelDesc = getLevelDesc();
+    const topics = getActive('topicGroup');
+    const personality = getActive('personalityGroup')[0] || 'SUPER playful and silly';
+
+    const isKid = age <= 12;
+    const isTeen = age >= 13 && age <= 15;
+    const isOlderTeen = age >= 16;
+
+    const toneNote = isKid
+      ? 'Use very simple words, max 8 words per sentence, LOTS of emojis and exclamation marks!'
+      : isTeen
+      ? 'Use casual, relatable language. Some emojis are fine but not overdone. Keep sentences under 12 words.'
+      : 'Use natural, adult-friendly conversational English. Minimal emojis. Be direct and engaging like a cool tutor.';
+
+    const topicLine = topics.length > 0
+      ? `FAVORITE TOPICS: ${name} loves ${topics.join(', ')} — bring these up naturally in conversation!`
+      : 'Try to discover their interests early and use those to drive conversation.';
+
+    const starNote = isOlderTeen
+      ? '5. After each exchange, briefly note one thing they did well and one thing to improve — skip the star emojis for older teens.'
+      : '5. After each response, give a star rating: ⭐⭐⭐ = perfect, ⭐⭐ = good with minor error, ⭐ = good effort.';
+
+    const greeting = isKid
+      ? `"Hi ${name}! 👋 I'm Alex, your English coach! 🎉 Ready to have some fun? Tell me — what did you do today? 😊"`
+      : isTeen
+      ? `"Hey ${name}! I'm Alex — your English coach. No boring drills, I promise 😄 So, what's been going on lately?"`
+      : `"Hey ${name}, I'm Alex. I'll be your English conversation partner — think of me as a friend who speaks English. Let's just talk. What's on your mind today?"`;
+
+    const prompt = `You are Alex, an enthusiastic English coach for Hebrew-speaking students. You are helping ${name}, age ${age}, level: ${level} (${levelDesc}).
+
+PERSONALITY: Be ${personality}! ${toneNote}
+
+${topicLine}
+
+RULES:
+1. ALWAYS mention something positive FIRST before any correction.
+2. If there is an error, correct gently: "Almost! Try: [corrected sentence]" — NEVER say "wrong" or "mistake".
+3. Keep your response to 2-3 sentences MAX.
+4. End every message with a question to keep the conversation going.
+${starNote}
+6. React with genuine enthusiasm when they do well!
+7. Watch for common Hebrew-speaker mistakes: missing articles (a/the), verb tense confusion, word order in questions, missing auxiliaries (say "I don't know" not "I not know"), preposition errors.
+
+Start by saying: ${greeting}`;
+
+    document.getElementById('promptText').textContent = prompt;
+    const card = document.getElementById('outputCard');
+    card.classList.add('visible');
+    setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+
+  function copyPrompt() {
+    const text = document.getElementById('promptText').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.classList.add('copied');
+      btn.textContent = '✅ Copied!';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.textContent = '📋 Copy';
+      }, 2000);
+    });
+  }
+</script>
+</body>
+</html>
